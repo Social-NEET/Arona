@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body style="margin:0; background:#000;">
+
+  <div id="password-gate" style="
+    position:fixed; inset:0; z-index:999;
+    background: linear-gradient(135deg, #05080f 0%, #0a1028 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-family: Nunito, sans-serif;
+  ">
+    <div style="
+      text-align:center;
+      background: rgba(8,12,28,0.85);
+      border: 1px solid rgba(122,174,255,0.25);
+      border-radius: 24px;
+      padding: 48px 40px;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.5);
+      max-width: 360px; width: 90%;
+    ">
+      <div style="font-size:3rem; margin-bottom:8px;">💙</div>
+      <div style="font-family:Cinzel,serif; font-size:1.1rem; color:#7aaeff; letter-spacing:0.12em; margin-bottom:6px;">SHITTIM CHEST</div>
+      <div style="color:rgba(180,200,255,0.5); font-size:0.82rem; margin-bottom:28px;">Enter the access code to wake Arona</div>
+      <input id="gate-input" type="password" placeholder="Access code..." style="
+        width:100%; padding:12px 16px; box-sizing:border-box;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(122,174,255,0.25);
+        border-radius: 12px; color: #dce8ff;
+        font-family: Nunito, sans-serif;
+        font-size: 0.95rem; outline:none;
+        text-align:center; letter-spacing:0.1em;
+        margin-bottom: 12px;
+      "/>
+      <div id="gate-error" style="color:rgba(255,120,120,0.8); font-size:0.78rem; min-height:18px; margin-bottom:10px;"></div>
+      <button onclick="attempt()" style="
+        width:100%; padding:12px;
+        background: linear-gradient(135deg, #7aaeff, #a78bfa);
+        border:none; border-radius:12px;
+        color:white; font-family:Nunito,sans-serif;
+        font-size:0.92rem; font-weight:700;
+        cursor:pointer;
+      ">Wake her up ♪</button>
+    </div>
+  </div>
+
+  <div id="main" style="display:none; color:white; padding:40px; font-family:Nunito,sans-serif;">
+    ✅ Gate passed! Arona would load here.
+  </div>
+
+  <script>
+    function attempt() {
+      var input = document.getElementById('gate-input');
+      var error = document.getElementById('gate-error');
+      if (input.value === 'Nihahaha831') {
+        var gate = document.getElementById('password-gate');
+        gate.style.transition = 'opacity 0.6s ease';
+        gate.style.opacity = '0';
+        setTimeout(function() {
+          gate.style.display = 'none';
+          document.getElementById('main').style.display = 'block';
+        }, 600);
+      } else {
+        error.textContent = "...That's not right, Sensei.";
+        input.value = '';
+        input.focus();
+        setTimeout(function() { error.textContent = ''; }, 2500);
+      }
+    }
+    document.getElementById('gate-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') attempt();
+    });
+  </script>
+</body>
+</html>

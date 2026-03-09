@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Arona — Shittim Chest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+  <!-- Password Gate -->
+  <div id="password-gate" style="
+    position:fixed; inset:0; z-index:999;
+    background: linear-gradient(135deg, #05080f 0%, #0a1028 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-family: Nunito, sans-serif;
+  ">
+    <div style="
+      text-align:center;
+      background: rgba(8,12,28,0.85);
+      border: 1px solid rgba(122,174,255,0.25);
+      border-radius: 24px;
+      padding: 48px 40px;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.5);
+      max-width: 360px; width: 90%;
+    ">
+      <div style="font-size:3rem; margin-bottom:8px;">💙</div>
+      <div style="font-family:Cinzel,serif; font-size:1.1rem; color:#7aaeff; letter-spacing:0.12em; margin-bottom:6px;">SHITTIM CHEST</div>
+      <div style="color:rgba(180,200,255,0.5); font-size:0.82rem; margin-bottom:28px;">Enter the access code to wake Arona</div>
+      <input id="gate-input" type="password" placeholder="Access code..." style="
+        width:100%; padding:12px 16px; box-sizing:border-box;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(122,174,255,0.25);
+        border-radius: 12px; color: #dce8ff;
+        font-family: Nunito, sans-serif;
+        font-size: 0.95rem; outline:none;
+        text-align:center; letter-spacing:0.1em;
+        margin-bottom: 12px;
+      "/>
+      <div id="gate-error" style="color:rgba(255,120,120,0.8); font-size:0.78rem; min-height:18px; margin-bottom:10px;"></div>
+      <button onclick="attempt()" style="
+        width:100%; padding:12px;
+        background: linear-gradient(135deg, #7aaeff, #a78bfa);
+        border:none; border-radius:12px;
+        color:white; font-family:Nunito,sans-serif;
+        font-size:0.92rem; font-weight:700;
+        cursor:pointer; letter-spacing:0.05em;
+      ">Wake her up ♪</button>
+    </div>
+  </div>
+
+  <!-- Background -->
+  <div id="bg"></div>
+  <div id="scene-overlay"></div>
+
+  <!-- Sprite -->
+  <div id="sprite-wrap">
+    <img id="sprite" src="/static/sprites/Arona_05.png" alt="Arona"/>
+  </div>
+
+  <!-- Speech bubble -->
+  <div id="bubble-wrap">
+    <div id="bubble">
+      <div id="typing-dots">
+        <div class="td"></div>
+        <div class="td"></div>
+        <div class="td"></div>
+      </div>
+      <div id="bubble-text"></div>
+    </div>
+  </div>
+
+  <!-- Top bar -->
+  <button id="reset-btn" onclick="resetChat()">↺ Reset</button>
+  <div id="trust-wrap">
+    <div id="trust-label">Trust</div>
+    <div id="trust-bar-bg"><div id="trust-bar"></div></div>
+    <div id="trust-value">0</div>
+  </div>
+  <button id="history-toggle" onclick="toggleHistory()">Chat Log</button>
+
+  <!-- History panel -->
+  <div id="history-panel">
+    <div class="history-title">
+      <span>Conversation Log</span>
+      <span id="close-history" onclick="toggleHistory()">✕</span>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- Drawing tablet overlay -->
+  <div id="tablet-overlay">
+    <div id="tablet-device">
+      <div id="tablet-header">
+        <div id="tablet-title">Shittim Chest</div>
+        <div id="tablet-prompt-text"></div>
+      </div>
+      <div id="tablet-canvas-wrap">
+        <canvas id="drawing-canvas"></canvas>
+      </div>
+      <div id="tablet-toolbar">
+        <div id="color-palette"></div>
+        <div id="brush-tools">
+          <button class="tool-btn active" id="tool-brush" title="Brush">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/>
+              <path d="M20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+            </svg>
+          </button>
+          <button class="tool-btn" id="tool-eraser" title="Eraser">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 20H7L3 16l10-10 7 7-2.5 2.5"/>
+              <path d="M6 10l8 8"/>
+            </svg>
+          </button>
+          <button class="tool-btn" id="tool-clear" title="Clear canvas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14H6L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+            </svg>
+          </button>
+        </div>
+        <div id="tablet-actions">
+          <button id="btn-skip">Give up</button>
+          <button id="btn-submit">Show Arona</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input bar -->
+  <div id="input-bar">
+    <div class="input-inner">
+      <textarea id="inp" placeholder="Say something to Arona..." rows="1" autocomplete="off"></textarea>
+      <button id="btn">
+        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    window.onerror = function(msg, src, line, col, err) {
+      console.error('[ARONA ERROR]', msg, 'at', src, line + ':' + col, err);
+    };
+    window.addEventListener('unhandledrejection', function(e) {
+      console.error('[ARONA PROMISE]', e.reason);
+    });
+
+    function attempt() {
+      var input = document.getElementById('gate-input');
+      var error = document.getElementById('gate-error');
+      if (input.value === 'Nihahaha831') {
+        var gate = document.getElementById('password-gate');
+        gate.style.transition = 'opacity 0.6s ease';
+        gate.style.opacity = '0';
+        setTimeout(function() { gate.style.display = 'none'; }, 600);
+      } else {
+        error.textContent = "...That's not right, Sensei.";
+        input.value = '';
+        input.focus();
+        setTimeout(function() { error.textContent = ''; }, 2500);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('gate-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') attempt();
+      });
+    });
+  </script>
+  <script src="/static/app.js"></script>
+  <script src="/static/tablet.js"></script>
+  <script src="/static/petting.js"></script>
+</body>
+</html>
